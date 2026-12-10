@@ -124,6 +124,13 @@ export function getChannel(db, channelId) {
   return hydrateChannel(db.prepare("SELECT * FROM channels WHERE id = ?").get(channelId));
 }
 
+export function listChannels(db) {
+  return db
+    .prepare("SELECT * FROM channels ORDER BY created_at DESC, id ASC")
+    .all()
+    .map(hydrateChannel);
+}
+
 export function uploadVodAsset(db, input = {}) {
   const channelId = String(input.channel_id ?? "").trim();
   const title = String(input.title ?? "").trim();
@@ -342,6 +349,41 @@ export function transitionVodModeration(db, vodId, { action, reason, actorId = "
 
 export function getVodAsset(db, vodId) {
   return hydrateVod(db.prepare("SELECT * FROM vod_assets WHERE id = ?").get(vodId));
+}
+
+export function listVodAssets(db, { channelId, state, query } = {}) {
+  const clauses = [];
+  const params = [];
+  if (channelId) {
+    clauses.push("v.channel_id = ?");
+    params.push(String(channelId).trim());
+  }
+  if (state) {
+    clauses.push("v.state = ?");
+    params.push(String(state).trim().toUpperCase());
+  }
+  if (query && String(query).trim()) {
+    const q = `%${String(query).trim().toLowerCase()}%`;
+    clauses.push(
+      "(LOWER(v.title) LIKE ? OR LOWER(v.description) LIKE ? OR LOWER(c.display_name) LIKE ? OR LOWER(c.handle) LIKE ?)",
+    );
+    params.push(q, q, q, q);
+  }
+  const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+  const rows = db
+    .prepare(
+      `SELECT v.*, c.handle AS channel_handle, c.display_name AS channel_display_name
+       FROM vod_assets v
+       JOIN channels c ON c.id = v.channel_id
+       ${where}
+       ORDER BY v.created_at DESC, v.id ASC`,
+    )
+    .all(...params);
+  return rows.map((row) => ({
+    ...hydrateVod(row),
+    channel_handle: row.channel_handle,
+    channel_display_name: row.channel_display_name,
+  }));
 }
 
 export function listVodTransitions(db, vodId) {

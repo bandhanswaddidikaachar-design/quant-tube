@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import {
   assertValidFfmpegProfile,
@@ -472,6 +473,112 @@ test("HTTP control plane: live stream key hashing, RTMP/WHIP hooks, kill-switch 
     // Summary now shows 0 unsettled earnings
     const postPayoutSummary = await api(srv.baseUrl, "GET", "/v1/studio/channels/ch_studio_1/summary");
     assert.equal(postPayoutSummary.json.summary.watch_time.unsettled_creator_earning_paise, 0);
+
+    // 5. Read-only list endpoints used by QuanTube Web UI (never leak stream_key_hash)
+    const listChannelsRes = await api(srv.baseUrl, "GET", "/v1/channels");
+    assert.equal(listChannelsRes.status, 200);
+    assert.equal(listChannelsRes.json.channels.length, 1);
+    assert.equal(listChannelsRes.json.channels[0].id, "ch_studio_1");
+
+    const listVodRes = await api(srv.baseUrl, "GET", "/v1/vod?channel_id=ch_studio_1");
+    assert.equal(listVodRes.status, 200);
+    assert.equal(listVodRes.json.vods.length, 1);
+    assert.equal(listVodRes.json.vods[0].state, "READY_PUBLISHED");
+
+    const listLiveRes = await api(srv.baseUrl, "GET", "/v1/live/streams?channel_id=ch_studio_1");
+    assert.equal(listLiveRes.status, 200);
+    assert.equal(listLiveRes.json.streams.length, 1);
+    assert.equal(listLiveRes.json.streams[0].status, "TAKEDOWN");
+    assert.equal(listLiveRes.json.streams[0].stream_key_hash, undefined);
+    assert.equal(listLiveRes.json.streams[0].stream_key, undefined);
+  } finally {
+    await srv.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("QuanTube Web UI static serving, hardened security headers, ADR-020 isolation & zero-emoji hygiene", async () => {
+  const { dir, dbPath } = makeTempDbPath();
+  const srv = await startTestServer(dbPath);
+  try {
+    const assertSecurityHeaders = (headers) => {
+      assert.equal(headers.get("x-content-type-options"), "nosniff");
+      assert.equal(headers.get("x-frame-options"), "DENY");
+      assert.equal(headers.get("referrer-policy"), "no-referrer");
+      assert.equal(headers.get("cross-origin-opener-policy"), "same-origin");
+      assert.equal(headers.get("cross-origin-resource-policy"), "same-origin");
+      assert.equal(headers.get("x-quanttube-ffmpeg-mode"), "LGPL_DYNAMIC_ONLY");
+      assert.ok(headers.get("permissions-policy")?.includes("camera=()"));
+      const csp = headers.get("content-security-policy") || "";
+      assert.ok(csp.includes("default-src 'self'"));
+      assert.ok(csp.includes("script-src 'self'"));
+      assert.ok(csp.includes("style-src 'self'"));
+      assert.ok(csp.includes("frame-ancestors 'none'"));
+      assert.ok(csp.includes("object-src 'none'"));
+      assert.ok(!csp.includes("unsafe-inline"));
+    };
+
+    // 1. HTML entry & SPA routes
+    for (const route of ["/", "/index.html", "/live", "/studio", "/watch/vod_demo_1"]) {
+      const res = await fetch(`${srv.baseUrl}${route}`);
+      assert.equal(res.status, 200, `Expected 200 for ${route}`);
+      assert.equal(res.headers.get("content-type"), "text/html; charset=utf-8");
+      assertSecurityHeaders(res.headers);
+      const html = await res.text();
+      assert.ok(html.includes("QuanTube"));
+      assert.ok(html.includes('src="/app.mjs"'));
+      assert.ok(html.includes('href="/styles.css"'));
+      assert.ok(html.includes("reveal-once-box"));
+      assert.ok(html.includes("studio-payout-tbody"));
+      assert.ok(html.includes("cmdk-modal"));
+      assert.ok(html.includes("switcher-popover"));
+    }
+
+    // HEAD /
+    const headRes = await fetch(`${srv.baseUrl}/`, { method: "HEAD" });
+    assert.equal(headRes.status, 200);
+    assertSecurityHeaders(headRes.headers);
+    assert.equal(await headRes.text(), "");
+
+    // 2. CSS, JS, SVG assets
+    const cssRes = await fetch(`${srv.baseUrl}/styles.css`);
+    assert.equal(cssRes.status, 200);
+    assert.equal(cssRes.headers.get("content-type"), "text/css; charset=utf-8");
+    assertSecurityHeaders(cssRes.headers);
+    const cssText = await cssRes.text();
+    assert.ok(cssText.includes("#0f0f0f"));
+    assert.ok(cssText.includes("tabular-nums"));
+    assert.ok(cssText.includes("@media (max-width: 768px)"));
+
+    const jsRes = await fetch(`${srv.baseUrl}/app.mjs`);
+    assert.equal(jsRes.status, 200);
+    assert.equal(jsRes.headers.get("content-type"), "application/javascript; charset=utf-8");
+    assertSecurityHeaders(jsRes.headers);
+    const jsText = await jsRes.text();
+    assert.ok(jsText.includes("/v1/studio/payouts/batches"));
+    assert.ok(jsText.includes("/v1/ffmpeg/validate"));
+
+    const svgRes = await fetch(`${srv.baseUrl}/favicon.svg`);
+    assert.equal(svgRes.status, 200);
+    assert.equal(svgRes.headers.get("content-type"), "image/svg+xml; charset=utf-8");
+    assertSecurityHeaders(svgRes.headers);
+
+    // 3. ADR-020 consumer host isolation & path traversal fail-closed (404)
+    for (const blockedPath of ["/admin", "/admin/users", "/ops", "/ops/keys", "/v1/admin/actions", "/../package.json", "/%2e%2e/package.json"]) {
+      const blocked = await fetch(`${srv.baseUrl}${blockedPath}`);
+      assert.equal(blocked.status, 404, `Expected 404 for ${blockedPath}`);
+      assertSecurityHeaders(blocked.headers);
+    }
+
+    // 4. UI hygiene: zero emojis, zero banned upstream trademarks, zero QuantAdmin in consumer UI
+    const webDir = resolve(dirname(fileURLToPath(import.meta.url)), "../../../apps/web");
+    const emojiRe = /\p{Extended_Pictographic}/u;
+    const bannedUiTerms = /(peertube|livepeer|pixelfed|grafana|searxng|quantadmin)/i;
+    for (const file of ["index.html", "styles.css", "app.mjs", "favicon.svg"]) {
+      const content = readFileSync(join(webDir, file), "utf8");
+      assert.equal(emojiRe.test(content), false, `Emoji found in apps/web/${file}`);
+      assert.equal(bannedUiTerms.test(content), false, `Banned term found in apps/web/${file}`);
+    }
   } finally {
     await srv.close();
     rmSync(dir, { recursive: true, force: true });

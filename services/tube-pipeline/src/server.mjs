@@ -3,9 +3,10 @@
  */
 
 import { randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
-import { resolve } from "node:path";
-import { URL } from "node:url";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, URL } from "node:url";
 
 import { validateFfmpegProfile } from "./ffmpeg-guard.mjs";
 import {
@@ -13,6 +14,7 @@ import {
   getLiveStream,
   handleIngestHook,
   listLiveStreamEvents,
+  listLiveStreams,
   rotateStreamKey,
   takedownStream,
 } from "./live.mjs";
@@ -30,6 +32,8 @@ import {
   getChannel,
   getSafeEmbedMetadata,
   getVodAsset,
+  listChannels,
+  listVodAssets,
   listVodTransitions,
   startVodTranscode,
   transitionVodModeration,
@@ -37,12 +41,77 @@ import {
 } from "./vod.mjs";
 
 const MAX_BODY_BYTES = 1024 * 1024;
+const DEFAULT_WEB_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../apps/web");
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data: https:",
+  "media-src 'self' https: blob:",
+  "connect-src 'self'",
+  "font-src 'self'",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "frame-ancestors 'none'",
+  "form-action 'self'",
+].join("; ");
+
+const STATIC_ASSETS = new Map([
+  ["/", { file: "index.html", contentType: "text/html; charset=utf-8", cacheControl: "no-cache" }],
+  ["/index.html", { file: "index.html", contentType: "text/html; charset=utf-8", cacheControl: "no-cache" }],
+  ["/live", { file: "index.html", contentType: "text/html; charset=utf-8", cacheControl: "no-cache" }],
+  ["/studio", { file: "index.html", contentType: "text/html; charset=utf-8", cacheControl: "no-cache" }],
+  ["/styles.css", { file: "styles.css", contentType: "text/css; charset=utf-8", cacheControl: "no-cache" }],
+  ["/app.mjs", { file: "app.mjs", contentType: "application/javascript; charset=utf-8", cacheControl: "no-cache" }],
+  ["/favicon.svg", { file: "favicon.svg", contentType: "image/svg+xml; charset=utf-8", cacheControl: "public, max-age=3600" }],
+]);
 
 function applySecurityHeaders(res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("Referrer-Policy", "no-referrer");
+  res.setHeader("Content-Security-Policy", CSP_HEADER);
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+  res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader("X-QuantTube-FFmpeg-Mode", "LGPL_DYNAMIC_ONLY");
+}
+
+function isIsolatedOpsPath(pathname) {
+  return (
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/") ||
+    pathname === "/ops" ||
+    pathname.startsWith("/ops/") ||
+    pathname === "/v1/admin" ||
+    pathname.startsWith("/v1/admin/")
+  );
+}
+
+function resolveStaticAsset(pathname) {
+  if (pathname.includes("..") || pathname.includes("\0")) return null;
+  if (STATIC_ASSETS.has(pathname)) return STATIC_ASSETS.get(pathname);
+  if (/^\/watch\/[a-zA-Z0-9._-]+$/.test(pathname)) {
+    return STATIC_ASSETS.get("/index.html");
+  }
+  return null;
+}
+
+async function sendStaticFile(res, method, webRoot, asset) {
+  const filePath = resolve(webRoot, asset.file);
+  const content = await readFile(filePath);
+  applySecurityHeaders(res);
+  res.writeHead(200, {
+    "content-type": asset.contentType,
+    "content-length": content.byteLength,
+    "cache-control": asset.cacheControl,
+  });
+  if (method === "HEAD") {
+    res.end();
+    return;
+  }
+  res.end(content);
 }
 
 function sendJson(res, status, body, extraHeaders = {}) {
@@ -119,6 +188,7 @@ export function createTubePipelineServer(options = {}) {
     options.dbPath ??
     process.env.QUANT_TUBE_DB_PATH ??
     resolve(process.cwd(), "data/quant-tube-pipeline.sqlite");
+  const webRoot = options.webRoot ?? DEFAULT_WEB_ROOT;
   const db = openStore(dbPath);
   const keySecret =
     options.keySecret ??
@@ -127,9 +197,24 @@ export function createTubePipelineServer(options = {}) {
 
   const server = createServer(async (req, res) => {
     try {
-      const url = new URL(req.url || "/", "http://127.0.0.1");
+      const rawUrl = req.url || "/";
+      if (rawUrl.includes("..") || /%2e%2e/i.test(rawUrl) || rawUrl.includes("\0")) {
+        return sendJson(res, 404, { error: "NOT_FOUND", code: "NOT_FOUND" });
+      }
+      const url = new URL(rawUrl, "http://127.0.0.1");
       const method = req.method || "GET";
       const path = url.pathname;
+
+      if (isIsolatedOpsPath(path)) {
+        return sendJson(res, 404, { error: "NOT_FOUND", code: "NOT_FOUND", path });
+      }
+
+      if (method === "GET" || method === "HEAD") {
+        const asset = resolveStaticAsset(path);
+        if (asset) {
+          return await sendStaticFile(res, method, webRoot, asset);
+        }
+      }
 
       if (method === "GET" && path === "/healthz") {
         const modeRow = db.prepare("PRAGMA journal_mode;").get();
@@ -146,6 +231,10 @@ export function createTubePipelineServer(options = {}) {
         const body = await readJson(req);
         const result = validateFfmpegProfile(body);
         return sendJson(res, result.ok ? 200 : 422, result);
+      }
+
+      if (method === "GET" && path === "/v1/channels") {
+        return sendJson(res, 200, { channels: listChannels(db) });
       }
 
       if (method === "POST" && path === "/v1/channels") {
@@ -165,6 +254,15 @@ export function createTubePipelineServer(options = {}) {
       if (method === "GET" && studioSummaryMatch) {
         const summary = getCreatorStudioSummary(db, decodeURIComponent(studioSummaryMatch[1]));
         return sendJson(res, 200, { summary });
+      }
+
+      if (method === "GET" && path === "/v1/vod") {
+        const vods = listVodAssets(db, {
+          channelId: url.searchParams.get("channel_id") || undefined,
+          state: url.searchParams.get("state") || undefined,
+          query: url.searchParams.get("q") || undefined,
+        });
+        return sendJson(res, 200, { vods });
       }
 
       if (method === "POST" && path === "/v1/vod") {
@@ -215,6 +313,15 @@ export function createTubePipelineServer(options = {}) {
           cellularCap,
         });
         return sendJson(res, 200, { embed });
+      }
+
+      if (method === "GET" && path === "/v1/live/streams") {
+        const streams = listLiveStreams(db, {
+          channelId: url.searchParams.get("channel_id") || undefined,
+          status: url.searchParams.get("status") || undefined,
+          query: url.searchParams.get("q") || undefined,
+        });
+        return sendJson(res, 200, { streams });
       }
 
       if (method === "POST" && path === "/v1/live/streams") {

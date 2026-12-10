@@ -331,6 +331,39 @@ export function getLiveStream(db, streamId) {
   return hydrateLiveStream(db.prepare("SELECT * FROM live_streams WHERE id = ?").get(streamId));
 }
 
+export function listLiveStreams(db, { channelId, status, query } = {}) {
+  const clauses = [];
+  const params = [];
+  if (channelId) {
+    clauses.push("s.channel_id = ?");
+    params.push(String(channelId).trim());
+  }
+  if (status) {
+    clauses.push("s.status = ?");
+    params.push(String(status).trim().toUpperCase());
+  }
+  if (query && String(query).trim()) {
+    const q = `%${String(query).trim().toLowerCase()}%`;
+    clauses.push("(LOWER(s.title) LIKE ? OR LOWER(c.display_name) LIKE ? OR LOWER(c.handle) LIKE ?)");
+    params.push(q, q, q);
+  }
+  const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+  const rows = db
+    .prepare(
+      `SELECT s.*, c.handle AS channel_handle, c.display_name AS channel_display_name
+       FROM live_streams s
+       JOIN channels c ON c.id = s.channel_id
+       ${where}
+       ORDER BY CASE s.status WHEN 'LIVE' THEN 0 WHEN 'IDLE' THEN 1 WHEN 'ENDED' THEN 2 ELSE 3 END, s.created_at DESC, s.id ASC`,
+    )
+    .all(...params);
+  return rows.map((row) => ({
+    ...hydrateLiveStream(row),
+    channel_handle: row.channel_handle,
+    channel_display_name: row.channel_display_name,
+  }));
+}
+
 export function listLiveStreamEvents(db, streamId) {
   return db
     .prepare("SELECT * FROM live_stream_events WHERE stream_id = ? ORDER BY seq ASC")

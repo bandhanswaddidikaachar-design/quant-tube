@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F0F0F">
+  <title>QuanTube — Cinema &amp; Live Streaming</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="qt-skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="qt-topbar" role="banner">
+    <div class="qt-topbar-left">
+      <a class="qt-brand" href="/" id="brand-home-link" aria-label="QuanTube Home">
+        <span class="qt-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="4" fill="#EF4444" stroke="#EF4444"/>
+            <polygon points="10,8.5 16.5,12 10,15.5" fill="#FFFFFF" stroke="none"/>
+          </svg>
+        </span>
+        <span class="qt-brand-text">
+          <span class="qt-brand-name">QuanTube</span>
+          <span class="qt-brand-badge">CINEMA</span>
+        </span>
+      </a>
+    </div>
+
+    <div class="qt-topbar-center">
+      <button type="button" class="qt-search-trigger" id="cmdk-trigger" aria-label="Search QuanTube (Cmd+K)">
+        <svg class="qt-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <span class="qt-search-placeholder">Search videos, live rooms, channels...</span>
+        <kbd class="qt-kbd">Cmd+K</kbd>
+      </button>
+    </div>
+
+    <div class="qt-topbar-right">
+      <button type="button" class="qt-btn qt-btn-ghost qt-btn-compact qt-hide-mobile" id="go-live-shortcut">
+        <svg class="qt-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+          <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          <path d="M4.93 19.07a10 10 0 0 1 0-14.14"/>
+        </svg>
+        <span>Go Live</span>
+      </button>
+
+      <button type="button" class="qt-status-pill qt-status-lgpl" id="lgpl-header-pill" title="FFmpeg LGPL Dynamic Compliance">
+        <span class="qt-dot qt-dot-green" aria-hidden="true"></span>
+        <span class="qt-pill-label" id="lgpl-header-label">LGPL Dynamic</span>
+      </button>
+
+      <div class="qt-switcher-wrap">
+        <button type="button" class="qt-switcher-trigger" id="switcher-trigger" aria-expanded="false" aria-haspopup="dialog" aria-label="QuantID Account and App Switcher">
+          <span class="qt-avatar" id="switcher-avatar">QT</span>
+          <span class="qt-switcher-meta qt-hide-mobile">
+            <span class="qt-switcher-name" id="switcher-user-label">Creator</span>
+            <span class="qt-switcher-org" id="switcher-org-label">Personal</span>
+          </span>
+          <svg class="qt-icon qt-hide-mobile" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="qt-shell">
+    <aside class="qt-rail" aria-label="Primary Navigation">
+      <nav class="qt-rail-nav">
+        <button type="button" class="qt-rail-item is-active" data-nav-view="home" id="nav-home">
+          <svg class="qt-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" class="qt-rail-item" data-nav-view="live" id="nav-live">
+          <svg class="qt-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.5"/>
+            <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+            <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            <path d="M4.93 19.07a10 10 0 0 1 0-14.14"/>
+          </svg>
+          <span>Live Rooms</span>
+          <span class="qt-rail-count qt-tabular" id="nav-live-count">0</span>
+        </button>
+
+        <button type="button" class="qt-rail-item" data-nav-view="studio" id="nav-studio">
+          <svg class="qt-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="14" rx="2"/>
+            <path d="M8 21h8"/>
+            <path d="M12 18v3"/>
+            <path d="M9.5 9.5l5 2.5-5 2.5V9.5z"/>
+          </svg>
+          <span>Creator Studio</span>
+        </button>
+      </nav>
+
+      <div class="qt-rail-section">
+        <div class="qt-rail-heading">
+          <span>Channels</span>
+          <button type="button" class="qt-icon-btn qt-icon-btn-xs" id="rail-new-channel-btn" title="Create Channel" aria-label="Create Channel">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="qt-rail-channels" id="rail-channels"></div>
+      </div>
+
+      <div class="qt-rail-footer">
+        <div class="qt-rail-foot-row">
+          <span class="qt-dot qt-dot-green" aria-hidden="true"></span>
+          <span id="health-wal-label">SQLite WAL • Ready</span>
+        </div>
+        <div class="qt-rail-foot-sub">Zero AGPL • LGPL Dynamic FFmpeg</div>
+      </div>
+    </aside>
+
+    <main class="qt-main" id="main-content" tabindex="-1">
+      <!-- HOME VIEW -->
+      <section class="qt-view is-active" id="view-home" aria-label="Home Cinema Feed">
+        <div class="qt-filter-bar" role="toolbar" aria-label="Feed Filters">
+          <div class="qt-chip-group" id="home-filter-chips">
+            <button type="button" class="qt-chip is-active" data-filter="all">All Media</button>
+            <button type="button" class="qt-chip" data-filter="READY_PUBLISHED">Published HLS/DASH</button>
+            <button type="button" class="qt-chip" data-filter="LIVE">Live Now</button>
+            <button type="button" class="qt-chip" data-filter="TRANSCODING">Transcoding</button>
+          </div>
+          <div class="qt-filter-actions">
+            <button type="button" class="qt-chip qt-chip-toggle is-active" id="data-saver-toggle" aria-pressed="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span>Cellular Cap &le;1080p</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="qt-watch-layout">
+          <div class="qt-stage-column">
+            <div class="qt-cinema-stage" id="home-stage-root" data-stage="home"></div>
+            <div class="qt-stage-meta-card" id="home-stage-meta"></div>
+          </div>
+
+          <aside class="qt-theater-sidebar" aria-label="Up Next and Live Chat">
+            <div class="qt-sidebar-tabs">
+              <button type="button" class="qt-tab-btn is-active" id="home-side-tab-queue" data-side-tab="queue">Up Next</button>
+              <button type="button" class="qt-tab-btn" id="home-side-tab-chat" data-side-tab="chat">Room Chat</button>
+            </div>
+            <div class="qt-sidebar-panel is-active" id="home-side-queue"></div>
+            <div class="qt-sidebar-panel" id="home-side-chat"></div>
+          </aside>
+        </div>
+
+        <div class="qt-section-head">
+          <div>
+            <h2 class="qt-section-title">Channel Library &amp; Broadcasts</h2>
+            <p class="qt-section-sub">Backed by live <code class="qt-code-inline">tube-pipeline</code> SQLite WAL store</p>
+          </div>
+          <div class="qt-section-actions">
+            <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" id="seed-demo-btn-home">Seed Demo Workspace</button>
+            <button type="button" class="qt-btn qt-btn-primary qt-btn-compact" id="open-studio-btn-home">Open Creator Studio</button>
+          </div>
+        </div>
+
+        <div class="qt-media-grid" id="home-media-grid"></div>
+      </section>
+
+      <!-- LIVE VIEW -->
+      <section class="qt-view" id="view-live" aria-label="Live Streaming Rooms">
+        <div class="qt-section-head">
+          <div>
+            <h1 class="qt-page-title">Live Broadcast Rooms</h1>
+            <p class="qt-section-sub">LL-HLS &le;5s low-latency relay with RTMP / WHIP / SRT ingest and 0ms takedown enforcement</p>
+          </div>
+          <div class="qt-chip-group" id="live-filter-chips">
+            <button type="button" class="qt-chip is-active" data-live-filter="all">All Rooms</button>
+            <button type="button" class="qt-chip" data-live-filter="LIVE">Live Only</button>
+            <button type="button" class="qt-chip" data-live-filter="IDLE">Idle</button>
+            <button type="button" class="qt-chip" data-live-filter="TAKEDOWN">Takedown</button>
+          </div>
+        </div>
+
+        <div class="qt-watch-layout">
+          <div class="qt-stage-column">
+            <div class="qt-cinema-stage" id="live-stage-root" data-stage="live"></div>
+            <div class="qt-stage-meta-card" id="live-stage-meta"></div>
+          </div>
+
+          <aside class="qt-theater-sidebar" aria-label="Live Room Chat">
+            <div class="qt-sidebar-header">
+              <span class="qt-sidebar-title">Live Room Chat</span>
+              <span class="qt-badge qt-badge-violet">Slow Mode Off</span>
+            </div>
+            <div class="qt-chat-container" id="live-chat-panel"></div>
+          </aside>
+        </div>
+
+        <div class="qt-section-head">
+          <h2 class="qt-section-title">Active &amp; Scheduled Ingest Channels</h2>
+          <button type="button" class="qt-btn qt-btn-primary qt-btn-compact" id="live-to-studio-key-btn">Generate Stream Key</button>
+        </div>
+
+        <div class="qt-media-grid" id="live-rooms-grid"></div>
+      </section>
+
+      <!-- CREATOR STUDIO VIEW -->
+      <section class="qt-view" id="view-studio" aria-label="Creator Studio Control Plane">
+        <div class="qt-studio-header">
+          <div>
+            <div class="qt-studio-kicker">CREATOR STUDIO &bull; QUANT-TUBE CONTROL PLANE</div>
+            <h1 class="qt-page-title">Broadcast, Transcode &amp; Payout Console</h1>
+          </div>
+          <div class="qt-studio-controls">
+            <label class="qt-sr-only" for="studio-channel-select">Active Channel</label>
+            <select id="studio-channel-select" class="qt-select"></select>
+            <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" id="studio-new-channel-btn">New Channel</button>
+            <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" id="studio-seed-btn">Seed Demo</button>
+            <button type="button" class="qt-btn qt-btn-ghost qt-btn-compact" id="studio-refresh-btn" aria-label="Refresh Studio Data">Refresh</button>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="qt-kpi-grid" id="studio-kpi-grid"></div>
+
+        <div class="qt-studio-grid">
+          <!-- PANEL 1: VOD TRANSCODE PIPELINE -->
+          <section class="qt-panel" aria-labelledby="panel-vod-heading">
+            <div class="qt-panel-head">
+              <div>
+                <h2 class="qt-panel-title" id="panel-vod-heading">VOD Transcode Pipeline</h2>
+                <p class="qt-panel-sub">UPLOADED &rarr; TRANSCODING &rarr; READY_PUBLISHED (CMAF HLS / DASH)</p>
+              </div>
+              <span class="qt-badge qt-badge-neutral qt-tabular" id="studio-vod-count">0 assets</span>
+            </div>
+
+            <form class="qt-form-grid" id="vod-upload-form">
+              <div class="qt-field">
+                <label class="qt-label" for="vod-title-input">Asset Title</label>
+                <input id="vod-title-input" class="qt-input" type="text" placeholder="e.g. QuantOS Architecture Walkthrough" required>
+              </div>
+              <div class="qt-field">
+                <label class="qt-label" for="vod-storage-input">QuantStorage Key</label>
+                <input id="vod-storage-input" class="qt-input qt-mono" type="text" value="r2://quant-tube-raw/master-upload.mp4" required>
+              </div>
+              <div class="qt-field-row">
+                <div class="qt-field">
+                  <label class="qt-label" for="vod-visibility-select">Visibility</label>
+                  <select id="vod-visibility-select" class="qt-select">
+                    <option value="PUBLIC">PUBLIC</option>
+                    <option value="UNLISTED">UNLISTED</option>
+                    <option value="MEMBERS_ONLY">MEMBERS_ONLY</option>
+                    <option value="PRIVATE">PRIVATE</option>
+                  </select>
+                </div>
+                <div class="qt-field">
+                  <label class="qt-label" for="vod-duration-input">Duration (sec)</label>
+                  <input id="vod-duration-input" class="qt-input qt-tabular" type="number" min="1" max="86400" value="240" required>
+                </div>
+                <div class="qt-field qt-field-submit">
+                  <button type="submit" class="qt-btn qt-btn-primary">Upload VOD</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="qt-list-stack" id="studio-vod-list"></div>
+          </section>
+
+          <!-- PANEL 2: LGPL FFMPEG COMPLIANCE GUARD -->
+          <section class="qt-panel" aria-labelledby="panel-ffmpeg-heading">
+            <div class="qt-panel-head">
+              <div>
+                <h2 class="qt-panel-title" id="panel-ffmpeg-heading">LGPL-Only Dynamic FFmpeg Guard</h2>
+                <p class="qt-panel-sub">ADR-023 enforcement: dynamic <code class="qt-code-inline">--enable-shared</code> only; zero GPL / static builds</p>
+              </div>
+              <span class="qt-badge qt-badge-green" id="studio-lgpl-badge">LGPL_DYNAMIC_ONLY</span>
+            </div>
+
+            <div class="qt-compliance-card">
+              <div class="qt-compliance-row">
+                <span class="qt-compliance-key">Link Policy</span>
+                <span class="qt-compliance-val qt-mono">dynamic (--enable-shared)</span>
+              </div>
+              <div class="qt-compliance-row">
+                <span class="qt-compliance-key">Allowed Codecs</span>
+                <span class="qt-compliance-val qt-mono">libopenh264, libvpx-vp9, libsvtav1, aac, libopus</span>
+              </div>
+              <div class="qt-compliance-row">
+                <span class="qt-compliance-key">Blocked Flags</span>
+                <span class="qt-compliance-val qt-mono qt-text-danger">--enable-gpl, --enable-nonfree, libx264, libx265, --enable-static</span>
+              </div>
+            </div>
+
+            <div class="qt-preset-bar" role="group" aria-label="FFmpeg Profile Presets">
+              <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" data-ffmpeg-preset="lgpl-openh264">Validate LGPL OpenH264</button>
+              <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" data-ffmpeg-preset="lgpl-vp9">Validate VP9 + Opus</button>
+              <button type="button" class="qt-btn qt-btn-danger-outline qt-btn-compact" data-ffmpeg-preset="gpl-libx264">Probe GPL libx264 (422)</button>
+              <button type="button" class="qt-btn qt-btn-danger-outline qt-btn-compact" data-ffmpeg-preset="static-build">Probe Static Link (422)</button>
+            </div>
+
+            <div class="qt-validator-output" id="ffmpeg-validator-output" aria-live="polite">
+              <span class="qt-muted">Run a profile check to inspect live <code class="qt-code-inline">POST /v1/ffmpeg/validate</code> enforcement.</span>
+            </div>
+          </section>
+
+          <!-- PANEL 3: LIVE INGEST KEY GENERATOR & KILL-SWITCH -->
+          <section class="qt-panel" aria-labelledby="panel-live-heading">
+            <div class="qt-panel-head">
+              <div>
+                <h2 class="qt-panel-title" id="panel-live-heading">Live Stream Ingest Keys &amp; Kill-Switch</h2>
+                <p class="qt-panel-sub">HMAC-SHA256 digest storage, reveal-once emission &amp; 0ms takedown revocation</p>
+              </div>
+              <span class="qt-badge qt-badge-violet qt-tabular" id="studio-live-count">0 streams</span>
+            </div>
+
+            <form class="qt-form-grid" id="live-create-form">
+              <div class="qt-field-row">
+                <div class="qt-field qt-field-grow">
+                  <label class="qt-label" for="live-title-input">Broadcast Title</label>
+                  <input id="live-title-input" class="qt-input" type="text" placeholder="e.g. QuantTube Live Engineering Townhall" required>
+                </div>
+                <div class="qt-field">
+                  <label class="qt-label" for="live-protocol-select">Ingest Protocol</label>
+                  <select id="live-protocol-select" class="qt-select">
+                    <option value="RTMP">RTMP</option>
+                    <option value="WHIP">WHIP (WebRTC)</option>
+                    <option value="SRT">SRT</option>
+                  </select>
+                </div>
+                <div class="qt-field qt-field-submit">
+                  <button type="submit" class="qt-btn qt-btn-primary">Generate Ingest Key</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="qt-reveal-once is-hidden" id="reveal-once-box" role="alert">
+              <div class="qt-reveal-head">
+                <div class="qt-reveal-title-wrap">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                  <strong>REVEAL-ONCE STREAM KEY WARNING</strong>
+                </div>
+                <button type="button" class="qt-btn qt-btn-ghost qt-btn-xs" id="reveal-once-dismiss">Dismiss</button>
+              </div>
+              <p class="qt-reveal-desc">Copy this key into your encoder now. Only an HMAC-SHA256 digest is persisted in SQLite; QuanTube cannot retrieve this plaintext key again.</p>
+              <div class="qt-reveal-key-row">
+                <code class="qt-reveal-key qt-mono" id="reveal-once-key-value"></code>
+                <button type="button" class="qt-btn qt-btn-secondary qt-btn-compact" id="reveal-once-copy">Copy Key</button>
+              </div>
+              <div class="qt-reveal-ingest qt-mono" id="reveal-once-ingest-url"></div>
+            </div>
+
+            <div class="qt-list-stack" id="studio-live-list"></div>
+          </section>
+
+          <!-- PANEL 4: WATCH-TIME LEDGER & QUANTPAY PAYOUTS -->
+          <section class="qt-panel" aria-labelledby="panel-payout-heading">
+            <div class="qt-panel-head">
+              <div>
+                <h2 class="qt-panel-title" id="panel-payout-heading">Watch-Time &amp; QuantPay Revenue-Split Payouts</h2>
+                <p class="qt-panel-sub">Integer paise ledger (<code class="qt-code-inline">tabular-nums</code>), TDS withholding &amp; idempotent settlement batches</p>
+              </div>
+              <span class="qt-badge qt-badge-green">quant.pay.payout.batch.v1</span>
+            </div>
+
+            <div class="qt-split-cards" id="studio-split-cards"></div>
+
+            <form class="qt-form-grid qt-form-divider" id="watch-time-form">
+              <div class="qt-form-subhead">Record Watch-Time &amp; Monetization Event</div>
+              <div class="qt-field-row">
+                <div class="qt-field">
+                  <label class="qt-label" for="wt-surface-select">Surface</label>
+                  <select id="wt-surface-select" class="qt-select">
+                    <option value="QuanTube">QuanTube</option>
+                    <option value="QuantChat">QuantChat</option>
+                    <option value="Quanty">Quanty</option>
+                    <option value="QuantWave">QuantWave</option>
+                  </select>
+                </div>
+                <div class="qt-field">
+                  <label class="qt-label" for="wt-seconds-input">Watch (sec)</label>
+                  <input id="wt-seconds-input" class="qt-input qt-tabular" type="number" min="1" max="86400" value="600" required>
+                </div>
+                <div class="qt-field">
+                  <label class="qt-label" for="wt-gross-input">Gross (paise)</label>
+                  <input id="wt-gross-input" class="qt-input qt-tabular" type="number" min="0" step="100" value="10000" required>
+                </div>
+                <div class="qt-field qt-field-submit">
+                  <button type="submit" class="qt-btn qt-btn-secondary">Log Watch-Time</button>
+                </div>
+              </div>
+            </form>
+
+            <form class="qt-form-grid qt-form-divider" id="payout-batch-form">
+              <div class="qt-form-subhead">Compile Idempotent QuantPay Payout Batch</div>
+              <div class="qt-field-row">
+                <div class="qt-field qt-field-grow">
+                  <label class="qt-label" for="payout-idempotency-input">Idempotency-Key</label>
+                  <input id="payout-idempotency-input" class="qt-input qt-mono" type="text" required>
+                </div>
+                <div class="qt-field">
+                  <label class="qt-label" for="payout-tds-input">TDS (bps)</label>
+                  <input id="payout-tds-input" class="qt-input qt-tabular" type="number" min="0" max="3000" value="1000" required>
+                </div>
+                <div class="qt-field qt-field-submit">
+                  <button type="submit" class="qt-btn qt-btn-primary">Create Payout Batch</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="qt-table-wrap">
+              <table class="qt-table">
+                <thead>
+                  <tr>
+                    <th>Batch</th>
+                    <th>Status</th>
+                    <th class="qt-num">Watch</th>
+                    <th class="qt-num">Gross</th>
+                    <th class="qt-num">Creator</th>
+                    <th class="qt-num">TDS</th>
+                    <th class="qt-num">Net QuantPay</th>
+                  </tr>
+                </thead>
+                <tbody id="studio-payout-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="qt-mobile-nav" aria-label="Mobile Navigation">
+    <button type="button" class="qt-mobile-nav-item is-active" data-nav-view="home" id="mob-nav-home">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/>
+      </svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="qt-mobile-nav-item" data-nav-view="live" id="mob-nav-live">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="2.5"/>
+        <path d="M16.24 7.76a6 6 0 0 1 0 8.49"/>
+        <path d="M7.76 16.24a6 6 0 0 1 0-8.49"/>
+      </svg>
+      <span>Live</span>
+    </button>
+    <button type="button" class="qt-mobile-nav-item" id="mob-nav-search">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <span>Search</span>
+    </button>
+    <button type="button" class="qt-mobile-nav-item" data-nav-view="studio" id="mob-nav-studio">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="14" rx="2"/>
+        <path d="M8 21h8"/>
+        <path d="M12 18v3"/>
+      </svg>
+      <span>Studio</span>
+    </button>
+  </nav>
+
+  <!-- QUANTID ACCOUNT + ORG + APP SWITCHER POPOVER / SHEET -->
+  <div class="qt-overlay is-hidden" id="switcher-backdrop"></div>
+  <div class="qt-popover is-hidden" id="switcher-popover" role="dialog" aria-modal="true" aria-label="QuantID Account and App Switcher">
+    <div class="qt-popover-head">
+      <div class="qt-popover-identity">
+        <span class="qt-avatar qt-avatar-lg" id="switcher-pop-avatar">QT</span>
+        <div>
+          <div class="qt-popover-name" id="switcher-pop-name">Quant Creator</div>
+          <div class="qt-popover-handle qt-mono" id="switcher-pop-handle">@creator@quantmail.in</div>
+        </div>
+      </div>
+      <span class="qt-badge qt-badge-green">Passkey Verified</span>
+    </div>
+
+    <div class="qt-popover-section">
+      <div class="qt-popover-label">Workspace &amp; Org Context (QuantID OIDC PKCE)</div>
+      <div class="qt-org-pills" id="switcher-org-pills">
+        <button type="button" class="qt-org-pill is-active" data-org-id="personal">Personal</button>
+        <button type="button" class="qt-org-pill" data-org-id="quantrinity-media">Quantrinity Studio Org</button>
+      </div>
+      <div class="qt-switcher-channels" id="switcher-channel-list"></div>
+    </div>
+
+    <div class="qt-popover-section">
+      <div class="qt-popover-label">Quantrinity Ecosystem (Consumer SSO)</div>
+      <div class="qt-app-grid" id="switcher-app-grid"></div>
+    </div>
+
+    <div class="qt-popover-foot">
+      <a class="qt-btn qt-btn-ghost qt-btn-compact" href="https://quantmail.in/account" target="_blank" rel="noopener noreferrer">Manage QuantID &amp; Passkeys</a>
+      <button type="button" class="qt-btn qt-btn-ghost qt-btn-compact" id="switcher-close-btn">Close</button>
+    </div>
+  </div>
+
+  <!-- CMD+K COMMAND PALETTE MODAL -->
+  <div class="qt-modal-backdrop is-hidden" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="qt-cmdk-dialog">
+      <div class="qt-cmdk-input-row">
+        <svg class="qt-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+        </svg>
+        <input id="cmdk-input" class="qt-cmdk-input" type="text" role="combobox" aria-expanded="true" aria-controls="cmdk-results" aria-autocomplete="list" placeholder="Search VODs, live streams, channels, or commands...">
+        <button type="button" class="qt-btn qt-btn-ghost qt-btn-xs" id="cmdk-close-btn">Esc</button>
+      </div>
+      <div class="qt-cmdk-scopes" id="cmdk-scopes" role="tablist" aria-label="Search Scope">
+        <button type="button" class="qt-chip is-active" data-cmdk-scope="all">All</button>
+        <button type="button" class="qt-chip" data-cmdk-scope="vod">VOD</button>
+        <button type="button" class="qt-chip" data-cmdk-scope="live">Live</button>
+        <button type="button" class="qt-chip" data-cmdk-scope="actions">Commands</button>
+      </div>
+      <div class="qt-cmdk-results" id="cmdk-results" role="listbox"></div>
+    </div>
+  </div>
+
+  <!-- CREATE CHANNEL MODAL -->
+  <div class="qt-modal-backdrop is-hidden" id="channel-modal" role="dialog" aria-modal="true" aria-labelledby="channel-modal-title">
+    <div class="qt-modal-card">
+      <div class="qt-modal-head">
+        <h2 class="qt-panel-title" id="channel-modal-title">Create QuanTube Channel</h2>
+        <button type="button" class="qt-btn qt-btn-ghost qt-btn-xs" id="channel-modal-close">Close</button>
+      </div>
+      <form class="qt-form-grid" id="channel-create-form">
+        <div class="qt-field">
+          <label class="qt-label" for="ch-display-input">Display Name</label>
+          <input id="ch-display-input" class="qt-input" type="text" placeholder="e.g. Quant Engineering" required>
+        </div>
+        <div class="qt-field">
+          <label class="qt-label" for="ch-handle-input">Channel Handle (a-z, 0-9, ., _, -)</label>
+          <input id="ch-handle-input" class="qt-input qt-mono" type="text" pattern="^[a-z0-9._-]{3,48}$" placeholder="quant.engineering" required>
+        </div>
+        <div class="qt-field-row">
+          <div class="qt-field">
+            <label class="qt-label" for="ch-owner-input">Owner QuantID</label>
+            <input id="ch-owner-input" class="qt-input qt-mono" type="text" value="qid_creator_1" required>
+          </div>
+          <div class="qt-field">
+            <label class="qt-label" for="ch-revshare-input">Creator Share (bps)</label>
+            <input id="ch-revshare-input" class="qt-input qt-tabular" type="number" min="0" max="10000" value="7000" required>
+          </div>
+        </div>
+        <div class="qt-modal-actions">
+          <button type="button" class="qt-btn qt-btn-ghost" id="channel-modal-cancel">Cancel</button>
+          <button type="submit" class="qt-btn qt-btn-primary">Create Channel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SAFE EMBED INSPECTOR MODAL -->
+  <div class="qt-modal-backdrop is-hidden" id="embed-modal" role="dialog" aria-modal="true" aria-labelledby="embed-modal-title">
+    <div class="qt-modal-card qt-modal-wide">
+      <div class="qt-modal-head">
+        <h2 class="qt-panel-title" id="embed-modal-title">Safe Cross-Product Embed Contract</h2>
+        <button type="button" class="qt-btn qt-btn-ghost qt-btn-xs" id="embed-modal-close">Close</button>
+      </div>
+      <div class="qt-chip-group" id="embed-consumer-tabs">
+        <button type="button" class="qt-chip is-active" data-embed-consumer="QuantChat">QuantChat Inline Player</button>
+        <button type="button" class="qt-chip" data-embed-consumer="Quanty">Quanty Citation Card</button>
+      </div>
+      <pre class="qt-code-block qt-mono" id="embed-json-pre"></pre>
+    </div>
+  </div>
+
+  <div class="qt-toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>
