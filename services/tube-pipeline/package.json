@@ -1,0 +1,16 @@
+{
+  "name": "@quant-tube/tube-pipeline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency Node 24 ESM Video VOD HLS/DASH Pipeline, LGPL-Only FFmpeg Guard, Live Stream Key/Takedown Control Plane, and Idempotent Creator Payout Hook (ADR-011, ADR-023, ADR-031)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/index.mjs",
+    "test": "node --test tests/tube-pipeline.test.mjs"
+  }
+}

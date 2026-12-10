@@ -1,0 +1,16 @@
+{
+  "name": "quant-tube",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuanTube — Standalone Video & Live Streaming Control Plane (ADR-011, ADR-023, ADR-031)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node services/tube-pipeline/src/index.mjs",
+    "test": "node --test services/tube-pipeline/tests/tube-pipeline.test.mjs",
+    "test:tube-pipeline": "node --test services/tube-pipeline/tests/tube-pipeline.test.mjs"
+  }
+}

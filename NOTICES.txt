@@ -1,0 +1,71 @@
+QuanTube (quantrinitylab/quant-tube) — Third-Party Notices
+============================================================
+
+Copyright (c) 2026 Quantrinity Labs
+
+This repository is licensed under the MIT License (see LICENSE). It is built
+as a standalone repository strictly outside quant-platform (ADR-031), owns its
+media pipeline runtime, sidecar manifests, and isolated database schema, and
+consumes only published @quant/* spine contracts.
+
+Permissive Media & Streaming Upstreams
+--------------------------------------
+1. MediaMTX (bluenviron/mediamtx)
+   - License: MIT
+   - Role: Sidecar RTMP / WHIP / WebRTC / SRT live ingest & LL-HLS edge relay
+   - Repository: https://github.com/bluenviron/mediamtx
+
+2. SRS — Simple Realtime Server (ossrs/srs)
+   - License: MIT
+   - Role: Sidecar RTMP / WebRTC / HLS origin & edge cluster server
+   - Repository: https://github.com/ossrs/srs
+
+3. Owncast (owncast/owncast)
+   - License: MIT
+   - Role: Sidecar live-room chat & interactive stream companion
+   - Repository: https://github.com/owncast/owncast
+
+4. hls.js (video-dev/hls.js)
+   - License: Apache-2.0
+   - Role: Pinned client adaptive HLS / LL-HLS playback engine
+   - Repository: https://github.com/video-dev/hls.js
+
+5. Shaka Player (shaka-project/shaka-player)
+   - License: Apache-2.0
+   - Role: Pinned client MPEG-DASH & CMAF adaptive playback engine
+   - Repository: https://github.com/shaka-project/shaka-player
+
+6. FFmpeg — LGPL-Only Dynamic Build (FFmpeg/FFmpeg)
+   - License: LGPL-2.1-or-later (ADR-023 Tier-1 Dynamic LGPL Exception)
+   - Role: Unmodified, dynamically linked (--enable-shared) media transcoder
+     only. Built strictly WITHOUT --enable-gpl, WITHOUT --enable-nonfree, and
+     WITHOUT GPL encoders/filters (libx264, libx265, libxvid, libfdk_aac, etc.).
+     Uses permissive codecs (libopenh264, libvpx-vp9, libsvtav1, libaom-av1,
+     native aac, libopus) and enforces the flag/codec allowlist at runtime.
+   - Repository: https://github.com/FFmpeg/FFmpeg
+
+Runtime Dependencies (Zero External npm Packages — ADR-011)
+------------------------------------------------------------
+The services/tube-pipeline service has ZERO runtime npm dependencies and runs
+strictly on Node.js 24 built-in modules:
+  - node:http (HTTP control-plane server)           Node.js — MIT
+  - node:sqlite (WAL persistence store)             Node.js — MIT
+  - node:crypto (HMAC-SHA256 keys, SHA-256, UUIDs)  Node.js — MIT
+  - node:fs, node:path, node:url                    Node.js — MIT
+Node.js is Copyright Node.js contributors, licensed under the MIT License:
+https://github.com/nodejs/node/blob/main/LICENSE
+
+Consumed Spine Contracts (No Platform App Code Vendored)
+--------------------------------------------------------
+  - @quant/id-sdk       QuantID OIDC Authorization Code + PKCE
+  - @quant/storage-sdk  QuantStorage signed upload/delivery URLs
+  - @quant/pay-sdk      QuantPay Core payout batch contract
+  - @quant/trust-sdk    QuantTrust content moderation & copyright match hooks
+  - @quant/events       NATS JetStream event envelopes (quant.tube.*)
+
+License & Exclusion Posture (ADR-023)
+-------------------------------------
+- Zero AGPL / GPL / SSPL / RSAL / BSL / EUPL code is linked, vendored,
+  containerized, or shipped in this repository.
+- Explicitly excluded: PeerTube (AGPL-3.0), GPL-enabled FFmpeg builds, and
+  archived go-livepeer.

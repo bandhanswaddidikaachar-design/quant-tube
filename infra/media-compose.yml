@@ -1,0 +1,72 @@
+# QuanTube — Permissive Media & Live Ingest Sidecar Stack
+# ==========================================================
+# License Compliance: 100% MIT permissive sidecars only (ADR-023):
+#   - MediaMTX (bluenviron/mediamtx, MIT) : RTMP / WHIP / WebRTC / SRT ingest + LL-HLS
+#   - SRS      (ossrs/srs, MIT)           : RTMP / WebRTC / HLS edge & origin cluster
+#
+# ZERO AGPL, ZERO GPL FFmpeg containers, ZERO archived/banned media engines.
+
+name: quant-tube-media-sidecars
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1.11.3
+    container_name: quanttube-mediamtx
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      MTX_LOGLEVEL: "info"
+      MTX_RTMP: "yes"
+      MTX_RTMPADDRESS: ":1935"
+      MTX_HLS: "yes"
+      MTX_HLSADDRESS: ":8888"
+      MTX_HLSVARIANT: "lowLatency"
+      MTX_WEBRTC: "yes"
+      MTX_WEBRTCADDRESS: ":8889"
+      MTX_SRT: "yes"
+      MTX_SRTADDRESS: ":8890"
+      MTX_API: "yes"
+      MTX_APIADDRESS: "127.0.0.1:9997"
+      # Delegates publish/unpublish auth to quant-tube tube-pipeline control plane
+      MTX_AUTHMETHOD: "http"
+      MTX_AUTHHTTPADDRESS: "http://host.docker.internal:4330/v1/live/hooks/mediamtx"
+    ports:
+      - "127.0.0.1:1935:1935"
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:8889:8889"
+      - "127.0.0.1:8890:8890/udp"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9997/v3/config/global/get >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quanttube-media-net
+
+  srs:
+    image: ossrs/srs:v5.0.214
+    container_name: quanttube-srs
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      CANDIDATE: "127.0.0.1"
+      SRS_LISTEN: "1936"
+      SRS_HTTP_API_LISTEN: "1985"
+      SRS_HTTP_SERVER_LISTEN: "8080"
+      SRS_RTC_SERVER_LISTEN: "8000"
+    ports:
+      - "127.0.0.1:1936:1935"
+      - "127.0.0.1:1985:1985"
+      - "127.0.0.1:8085:8080"
+      - "127.0.0.1:8000:8000/udp"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:1985/api/v1/versions >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quanttube-media-net
+
+networks:
+  quanttube-media-net:
+    driver: bridge

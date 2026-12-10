@@ -1,0 +1,71 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "quant-tube",
+  "wave": "W3",
+  "role": "QuanTube — Standalone Video & Live Streaming Control Plane (Adaptive HLS/DASH VOD State Machine, LGPL-Only FFmpeg Guard, MediaMTX/SRS Live Ingest & Kill-Switch, Creator Studio Watch-Time Ledger & Idempotent QuantPay Payout Hook)",
+  "standalone": true,
+  "defaultBranch": "main",
+  "license": "MIT",
+  "adr": [
+    "ADR-009",
+    "ADR-011",
+    "ADR-020",
+    "ADR-023",
+    "ADR-024",
+    "ADR-025",
+    "ADR-031"
+  ],
+  "domains": [
+    "tube.quantrinity.in"
+  ],
+  "ports": {
+    "tube-pipeline": 4330
+  },
+  "databases": [
+    "quant_tube"
+  ],
+  "natsPrefix": "quant.tube",
+  "mcpEndpoint": "/mcp",
+  "boundaries": {
+    "identity": "quant-mail/QuantID OIDC PKCE (tube.broadcast scope)",
+    "storage": "QuantStorage signed URLs (R2 / SeaweedFS)",
+    "payouts": "QuantPay Core (quant.pay.payout.batch.v1)",
+    "embedConsumers": [
+      "QuantChat",
+      "Quanty"
+    ],
+    "consumerUiInsideQuantPlatform": false
+  },
+  "upstreams": [
+    {
+      "repo": "bluenviron/mediamtx",
+      "license": "MIT",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "ossrs/srs",
+      "license": "MIT",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "owncast/owncast",
+      "license": "MIT",
+      "pattern": "sidecar"
+    },
+    {
+      "repo": "video-dev/hls.js",
+      "license": "Apache-2.0",
+      "pattern": "pinned-lib"
+    },
+    {
+      "repo": "shaka-project/shaka-player",
+      "license": "Apache-2.0",
+      "pattern": "pinned-lib"
+    },
+    {
+      "repo": "FFmpeg/FFmpeg",
+      "license": "LGPL-2.1-or-later",
+      "pattern": "pinned-lib"
+    }
+  ]
+}
