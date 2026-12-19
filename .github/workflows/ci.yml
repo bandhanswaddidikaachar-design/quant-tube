@@ -43,7 +43,7 @@ jobs:
         run: node --test services/tube-pipeline/tests/tube-pipeline.test.mjs
       - name: Verify REPO_MANIFEST.json, zero-AGPL/Livepeer/GPL-FFmpeg & integer DDL
         run: |
-          node -e '
+          node <<'NODE'
             const fs = require("node:fs");
             const m = JSON.parse(fs.readFileSync("REPO_MANIFEST.json", "utf8"));
             for (const key of ["schemaVersion","name","wave","domains","ports","databases","natsPrefix","upstreams"]) {
@@ -75,4 +75,4 @@ jobs:
               throw new Error("db/001_tube_schema.sql must use integer BIGINT money/watch-time columns only");
             }
             console.log(`Manifest, compose & DDL verified: ${m.name} (${m.wave}) with ${seen.size} unique port(s).`);
-          '
+          NODE
